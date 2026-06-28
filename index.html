@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❓</title>
+<meta property="og:title" content="❓">
+<meta property="og:description" content="">
+<meta property="og:image" content="">
+<meta name="description" content="">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffb6c1;
+    position: relative;
+  }
+
+  /* Floating emoji background */
+  .bg-emojis {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .emoji-float {
+    position: absolute;
+    font-size: 2rem;
+    animation: floatUp linear infinite;
+    opacity: 0.4;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Main card */
+  .card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 32px;
+    padding: 52px 48px 44px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(255,105,135,0.18);
+    max-width: 420px;
+    width: 90%;
+    position: relative;
+    z-index: 10;
+    border: 2.5px solid rgba(255,182,193,0.5);
+  }
+
+  .heart-emoji { font-size: 3.2rem; display: block; margin-bottom: 12px; animation: heartbeat 1.2s ease-in-out infinite; }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+  h1 {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #e8527a;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  #doubt-text {
+    font-size: 1rem;
+    color: #c0516b;
+    min-height: 1.4rem;
+    margin-bottom: 28px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  #doubt-text.show { opacity: 1; }
+
+  .btn-group {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: 80px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    line-height: 1;
+  }
+
+  .btn:hover { transform: scale(1.07); }
+  .btn:active { transform: scale(0.95); }
+
+  #yes-btn {
+    background: linear-gradient(135deg, #ff6b8a, #ff9db5);
+    color: white;
+    font-size: 1.15rem;
+    padding: 16px 34px;
+    box-shadow: 0 4px 18px rgba(255,107,138,0.35);
+    transition: font-size 0.4s cubic-bezier(.34,1.56,.64,1), padding 0.4s, box-shadow 0.3s, transform 0.15s;
+  }
+
+  #no-btn {
+    background: #f0f0f0;
+    color: #aaa;
+    font-size: 1rem;
+    padding: 13px 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  /* ── Wheel screen ── */
+  #wheel-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  #wheel-screen h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #e8527a;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+  }
+
+  canvas#wheel { border-radius: 50%; display: block; }
+
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 30px solid #e8527a;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    z-index: 5;
+  }
+
+  #spin-btn {
+    background: linear-gradient(135deg, #ff6b8a, #ff9db5);
+    color: white;
+    font-size: 1.1rem;
+    padding: 15px 40px;
+    box-shadow: 0 4px 18px rgba(255,107,138,0.35);
+  }
+
+  #result-text {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #c0516b;
+    min-height: 1.6rem;
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* confetti burst */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 999;
+    animation: confettiFall 1.8s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(60vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-emojis" id="bgEmojis"></div>
+
+<div class="card">
+  <!-- Question screen -->
+  <div id="question-screen">
+    <span class="heart-emoji">💕</span>
+    <h1>你喜歡我嗎？🥺</h1>
+    <div id="doubt-text"></div>
+    <div class="btn-group">
+      <button class="btn" id="yes-btn" onclick="onYes()">Yes 💖</button>
+      <button class="btn" id="no-btn" onclick="onNo()">No</button>
+    </div>
+  </div>
+
+  <!-- Wheel screen -->
+  <div id="wheel-screen">
+    <h2>Where are we eating? 🍽️</h2>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="260" height="260"></canvas>
+    </div>
+    <button class="btn" id="spin-btn" onclick="spin()">Spin! 🎉</button>
+    <div id="result-text"></div>
+  </div>
+</div>
+
+<script>
+// ── Floating bg emojis ──
+const emojis = ['❓','❔','?','❓','❔','?','❓','❔','?','❓'];
+const bg = document.getElementById('bgEmojis');
+for (let i = 0; i < 22; i++) {
+  const el = document.createElement('div');
+  el.className = 'emoji-float';
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  el.style.left = Math.random() * 100 + '%';
+  el.style.fontSize = (1.2 + Math.random() * 1.8) + 'rem';
+  el.style.animationDuration = (6 + Math.random() * 10) + 's';
+  el.style.animationDelay = (Math.random() * 10) + 's';
+  bg.appendChild(el);
+}
+
+// ── No button logic ──
+let noCount = 0;
+const doubtMsgs = ['u sure?? 🥺', 'really sure?? 💔', 'REALLY sure??? 😢', 'LAST CHANCE 😭💕', 'pls reconsider 🙏', 'omg...', 'ok... if you say so... 💀'];
+const yesBtn = document.getElementById('yes-btn');
+const doubtText = document.getElementById('doubt-text');
+let yesFontSize = 1.15; // rem
+
+function onNo() {
+  noCount++;
+  // Grow yes button
+  yesFontSize += 0.45;
+  const pad = 16 + noCount * 6;
+  yesBtn.style.fontSize = yesFontSize + 'rem';
+  yesBtn.style.padding = pad + 'px ' + (34 + noCount * 12) + 'px';
+
+  // Show doubt text
+  const idx = Math.min(noCount - 1, doubtMsgs.length - 1);
+  doubtText.textContent = doubtMsgs[idx];
+  doubtText.classList.add('show');
+
+  // Shrink no button a bit (sneaky)
+  const noBtn = document.getElementById('no-btn');
+  const newSize = Math.max(0.5, 1 - noCount * 0.08);
+  noBtn.style.fontSize = newSize + 'rem';
+  noBtn.style.opacity = Math.max(0.3, 1 - noCount * 0.1);
+}
+
+function onYes() {
+  confettiBurst();
+  document.getElementById('question-screen').style.display = 'none';
+  const ws = document.getElementById('wheel-screen');
+  ws.style.display = 'flex';
+  drawWheel(0);
+}
+
+// ── Confetti ──
+function confettiBurst() {
+  const colors = ['#ff6b8a','#ffb6c1','#fffb96','#b5f7c1','#a8d8ff','#e2b0ff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = (20 + Math.random() * 60) + '%';
+    c.style.top = '40%';
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    c.style.animationDuration = (1.2 + Math.random() * 1) + 's';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+// ── Spin Wheel ──
+const options = [
+  { label: 'Sushiro 🍣', color: '#ff8fab' },
+  { label: 'BBQ 🔥',     color: '#ffb347' },
+  { label: 'Sushiro 🍣', color: '#ff6b8a' },
+  { label: 'BBQ 🔥',     color: '#ffcc5c' },
+];
+
+let currentAngle = 0;
+let spinning = false;
+
+function drawWheel(rotation) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+  const slice = (2 * Math.PI) / options.length;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  options.forEach((opt, i) => {
+    const start = rotation + i * slice;
+    const end   = start + slice;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = opt.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + slice / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px Nunito, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.2)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(opt.label, r - 14, 5);
+    ctx.restore();
+  });
+
+  // center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#ffb6c1';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#e8527a';
+  ctx.font = 'bold 16px Nunito';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('💕', cx, cy);
+}
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('result-text').textContent = '';
+  document.getElementById('spin-btn').disabled = true;
+
+  const extraSpins = (4 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+  const randomSlice = Math.random() * 2 * Math.PI;
+  const targetAngle = currentAngle + extraSpins + randomSlice;
+  const duration = 3800;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + (targetAngle - startAngle) * easeOut(t);
+    drawWheel(currentAngle);
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      spinning = false;
+      document.getElementById('spin-btn').disabled = false;
+      showResult();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showResult() {
+  const slice = (2 * Math.PI) / options.length;
+  // pointer is at top = -PI/2; normalize angle
+  const normalized = ((- currentAngle - Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+  const idx = Math.floor(normalized / slice) % options.length;
+  const winner = options[idx].label.replace(/[🍣🔥]/g,'').trim();
+  document.getElementById('result-text').textContent = `${options[idx].label} it is!`;
+  confettiBurst();
+}
+
+drawWheel(0);
+</script>
+</body>
+</html>
